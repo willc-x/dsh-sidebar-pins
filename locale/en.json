@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Sidebar pin persistence",
+    "description": "Remembers which left-sidebar panels you pinned or unpinned. Unpinned panels remain available under More; choices are saved in this DSH profile and restored after it reloads."
+  }
+}
