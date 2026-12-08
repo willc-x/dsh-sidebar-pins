@@ -1,7 +1,7 @@
 window.__ModuleLoader__.load({
   id: 'dsh-sidebar-pins',
   factory() {
-    const CHANNEL = '/dsh-sidebar-pins';
+    const CHANNEL = '/api';
     const MAX_IDS = 256;
     const RETRY_DELAYS = [500, 1000, 2000, 5000, 10000, 30000];
 
@@ -146,7 +146,7 @@ window.__ModuleLoader__.load({
             if (disposed || loading || desired) return;
             loading = true;
             try {
-              const result = await connection.rpc.call(CHANNEL, 'get', {});
+              const result = await connection.rpc.call(CHANNEL, 'dsh-sidebar-pins/get', {});
               if (disposed) return;
               if (!result?.ok) throw new Error(result?.error?.message || 'The Host did not load pin choices');
               const saved = idSet(result.value?.unpinned);
@@ -175,7 +175,7 @@ window.__ModuleLoader__.load({
             }
             saving = true;
             try {
-              const result = await connection.rpc.call(CHANNEL, 'update', { changes });
+              const result = await connection.rpc.call(CHANNEL, 'dsh-sidebar-pins/update', { changes });
               if (!result?.ok) throw new Error(result?.error?.message || 'The Host did not save pin choices');
               saveRetry.reset();
             } catch (error) {

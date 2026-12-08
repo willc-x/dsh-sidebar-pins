@@ -87,10 +87,12 @@ function createClient({ host, initialOwner, rpcCall } = {}) {
       for (const listener of sidebarListeners) listener();
     },
   };
-  const call = rpcCall ?? ((channel, endpoint, payload) => {
-    assert.equal(channel, '/dsh-sidebar-pins');
-    return host.handle(endpoint, payload);
-  });
+  const call = (channel, method, payload) => {
+    assert.equal(channel, '/api');
+    assert.match(method, /^dsh-sidebar-pins\/(get|update)$/);
+    const endpoint = method.split('/')[1];
+    return (rpcCall ?? host.handle)(endpoint, payload);
+  };
   let connectionState = 'connected';
   const connectionListeners = new Set();
   const connection = {
@@ -171,8 +173,7 @@ test('merges a user unpin made while the initial Host read is pending', async ()
   const sidebar = createSidebarOwner();
   createClient({
     initialOwner: sidebar,
-    rpcCall(channel, endpoint, payload) {
-      assert.equal(channel, '/dsh-sidebar-pins');
+    rpcCall(endpoint, payload) {
       if (endpoint === 'get') return pendingGet;
       return host.handle(endpoint, payload);
     },
@@ -193,8 +194,7 @@ test('preserves pre-hydration pin changes if the original sidebar owner disappea
   const originalSidebar = createSidebarOwner();
   const client = createClient({
     initialOwner: originalSidebar,
-    rpcCall(channel, endpoint, payload) {
-      assert.equal(channel, '/dsh-sidebar-pins');
+    rpcCall(endpoint, payload) {
       if (endpoint === 'get') return pendingGet;
       return host.handle(endpoint, payload);
     },
@@ -219,8 +219,7 @@ test('retries a failed startup read and merges changes made before retry', async
   const sidebar = createSidebarOwner();
   const client = createClient({
     initialOwner: sidebar,
-    rpcCall(channel, endpoint, payload) {
-      assert.equal(channel, '/dsh-sidebar-pins');
+    rpcCall(endpoint, payload) {
       if (endpoint === 'get' && getCalls++ === 0) {
         return { ok: false, error: { message: 'temporary startup failure' } };
       }
@@ -246,8 +245,7 @@ test('retries a failed save without requiring another sidebar action', async () 
   const sidebar = createSidebarOwner();
   const client = createClient({
     initialOwner: sidebar,
-    rpcCall(channel, endpoint, payload) {
-      assert.equal(channel, '/dsh-sidebar-pins');
+    rpcCall(endpoint, payload) {
       if (endpoint === 'update' && setCalls++ === 0) {
         return { ok: false, error: { message: 'temporary save failure' } };
       }
@@ -298,8 +296,7 @@ test('reconnect saves a newer re-pin instead of retrying an older failed unpin',
   const sidebar = createSidebarOwner();
   const client = createClient({
     initialOwner: sidebar,
-    rpcCall(channel, endpoint, payload) {
-      assert.equal(channel, '/dsh-sidebar-pins');
+    rpcCall(endpoint, payload) {
       if (endpoint === 'update' && updateCalls++ === 0) return firstUpdate;
       return host.handle(endpoint, payload);
     },
