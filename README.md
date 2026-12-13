@@ -24,7 +24,7 @@ pnpm install --frozen-lockfile --ignore-scripts
 
 ## 兼容性
 
-当前版本限定 **DSH 0.2.2-rc.5**。该版没有公开的固定状态接口；插件通过 `sidebar` slot 已注册入口的注入属性，读取 `hooks.entryPins` 和调用 `setPinned`，因此不依赖「更多」菜单是否打开。接口不匹配时只记录警告，让原生侧栏继续工作。升级 DSH 后需重新核对兼容性，不建议强行启用。
+当前版本面向 **DSH 0.3.0-rc.1**，`engines.dsh` 声明为 `^0.3.0-rc.1`（接受 0.3.x，不接受 0.2.x 与 0.4.0）。DSH 没有公开的固定状态接口；插件通过 `sidebar` slot 已注册入口的注入属性，读取 `hooks.entryPins` 和调用 `setPinned`，因此不依赖「更多」菜单是否打开。接口不匹配时只记录警告，让原生侧栏继续工作。升级 DSH 后需重新核对兼容性，不建议强行启用。
 
 客户端通过 DSH 现有的 `/api/dsh-sidebar-pins/get` 和 `/api/dsh-sidebar-pins/update` 路由读写，沿用 DSH 的所有者身份验证。这样可以避开 rc.5 在启动时注册独立 RPC 通道的 `webServer` 注入问题。宿主仍通过 `configEditor` 保存本插件的 `unpinned` 字段，之前保存的选择无需迁移；不会直接读写配置档文件，也不会修改其他插件的配置。
 

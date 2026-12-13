@@ -1,6 +1,6 @@
 {
   "name": "dsh-sidebar-pins",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Persists left sidebar panel pin choices across DSH restarts.",
   "private": true,
   "license": "MIT",
@@ -32,7 +32,7 @@
   },
   "engines": {
     "node": ">=20",
-    "dsh": "0.2.2-rc.5"
+    "dsh": "^0.3.0-rc.1"
   },
   "dsh": {
     "bundle": {
